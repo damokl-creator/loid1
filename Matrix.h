@@ -49,7 +49,7 @@ namespace miit::algebra
         size_t getRows() const { return rows; }
         size_t getCols() const { return cols; }
 
-        void fill(Generator& generator)
+        void fill(const Generator& generator)
         {
             for (size_t i = 0; i < rows; ++i)
                 for (size_t j = 0; j < cols; ++j)
