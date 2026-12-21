@@ -10,7 +10,7 @@ namespace miit::algebra
     class Task2 : public Exercise
     {
     public:
-        Task2(const size_t r, const size_t c, Generator& gen);
+        Task2(const size_t r, const size_t c, const Generator& gen);
         void solve() override;
     };
 }
