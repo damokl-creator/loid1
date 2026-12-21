@@ -1,93 +1,109 @@
-#include "Warehouse.h"
+#include "WarehouseProduct.h"
 #include <utility>
 
-Warehouse::Warehouse() {}
-Warehouse::Warehouse(const Warehouse& other) : products(other.products), clients(other.clients), sales(other.sales) {}
-
-Warehouse& Warehouse::operator=(const Warehouse& other)
+WarehouseProduct::WarehouseProduct()
+    : Product(), wholesalePrice(0.0), quantity(0), packagingType("")
 {
-    if (this != &other) {
-        products = other.products; clients = other.clients; sales = other.sales;
+}
+
+WarehouseProduct::WarehouseProduct(const std::string& name, const std::string& id,
+                                   const double wholesalePrice, const int quantity,
+                                   const std::string& packagingType)
+    : Product(name, id), wholesalePrice(wholesalePrice), quantity(quantity), packagingType(packagingType)
+{
+}
+
+WarehouseProduct::WarehouseProduct(const WarehouseProduct& other)
+    : Product(other), wholesalePrice(other.wholesalePrice), quantity(other.quantity), packagingType(other.packagingType)
+{
+}
+
+WarehouseProduct& WarehouseProduct::operator=(const WarehouseProduct& other)
+{
+    if (this != &other)
+    {
+        Product::operator=(other);
+        wholesalePrice = other.wholesalePrice;
+        quantity = other.quantity;
+        packagingType = other.packagingType;
     }
     return *this;
 }
 
-Warehouse::Warehouse(Warehouse&& other) noexcept
-    : products(std::move(other.products)), clients(std::move(other.clients)), sales(std::move(other.sales)) {}
-
-Warehouse& Warehouse::operator=(Warehouse&& other) noexcept
+WarehouseProduct::WarehouseProduct(WarehouseProduct&& other) noexcept
+    : Product(std::move(other)), wholesalePrice(other.wholesalePrice), quantity(other.quantity), packagingType(std::move(other.packagingType))
 {
-    if (this != &other) {
-        products = std::move(other.products); clients = std::move(other.clients); sales = std::move(other.sales);
+    other.wholesalePrice = 0.0;
+    other.quantity = 0;
+}
+
+WarehouseProduct& WarehouseProduct::operator=(WarehouseProduct&& other) noexcept
+{
+    if (this != &other)
+    {
+        Product::operator=(std::move(other));
+        wholesalePrice = other.wholesalePrice;
+        quantity = other.quantity;
+        packagingType = std::move(other.packagingType);
+        other.wholesalePrice = 0.0;
+        other.quantity = 0;
     }
     return *this;
 }
 
-void Warehouse::AddProduct(WarehouseProduct* product) { if (product) products.push_back(product); }
-void Warehouse::AddClient(Client* client) { if (client) clients.push_back(client); }
-
-Sale* Warehouse::RegisterSale(const std::string& date, Client* client)
+double WarehouseProduct::GetWholesalePrice() const
 {
-    Sale* sale = new Sale(date, client);
-    sales.push_back(sale);
-    return sale;
+    return wholesalePrice;
 }
 
-std::string Warehouse::GetCurrentAssortment() const
+void WarehouseProduct::SetWholesalePrice(const double price)
 {
-    std::string res = "=== Товары на складе сейчас ===\n";
-    if (products.empty()) return res + "Склад пуст.\n";
-    for (const auto* p : products) {
-        if (p && p->GetQuantity() > 0) res += p->GetSummary() + "\n";
-    }
+    wholesalePrice = price;
+}
+
+int WarehouseProduct::GetQuantity() const
+{
+    return quantity;
+}
+
+void WarehouseProduct::SetQuantity(const int qty)
+{
+    quantity = qty;
+}
+
+const std::string& WarehouseProduct::GetPackagingType() const
+{
+    return packagingType;
+}
+
+void WarehouseProduct::SetPackagingType(const std::string& type)
+{
+    packagingType = type;
+}
+
+std::string WarehouseProduct::ToString() const
+{
+    std::string res = "[Товар на складе] " + name + " (Артикул: " + id + ")";
+    res += " | Оптовая цена: " + std::to_string(wholesalePrice) + " руб.";
+    res += " | Количество: " + std::to_string(quantity) + " шт.";
+    res += " | Фасовка: " + (packagingType.empty() ? "не указана" : packagingType);
     return res;
 }
 
-std::string Warehouse::GetClientAssortment(const std::string& clientId) const
+std::string WarehouseProduct::GetSummary() const
 {
-    std::string res = "=== Заказанный ассортимент для клиента " + clientId + " ===\n";
-    bool found = false;
-    for (const auto* s : sales) {
-        if (s && s->GetClient() && s->GetClient()->GetId() == clientId) {
-            for (const auto* item : s->GetItems()) {
-                if (item) { res += item->GetSummary() + "\n"; found = true; }
-            }
-        }
-    }
-    if (!found) res += "Заказов не найдено.\n";
-    return res;
+    return "Товар: " + name + " | Остаток: " + std::to_string(quantity) + " шт. | Цена: " + std::to_string(wholesalePrice);
 }
 
-std::string Warehouse::GetSalesReport(const std::string& startDate, const std::string& endDate) const
+bool WarehouseProduct::operator==(const WarehouseProduct& other) const
 {
-    std::string res = "=== Продажи за период с " + startDate + " по " + endDate + " ===\n";
-    bool found = false;
-    for (const auto* s : sales) {
-        // Упрощенное сравнение строк (предполагается формат YYYY-MM-DD)
-        if (s && s->GetDate() >= startDate && s->GetDate() <= endDate) {
-            res += s->GetSummary() + "\n";
-            found = true;
-        }
-    }
-    if (!found) res += "Продаж за указанный период нет.\n";
-    return res;
+    return Product::operator==(other) &&
+           wholesalePrice == other.wholesalePrice &&
+           quantity == other.quantity &&
+           packagingType == other.packagingType;
 }
 
-std::string Warehouse::GetDiscountClients() const
+bool WarehouseProduct::operator!=(const WarehouseProduct& other) const
 {
-    std::string res = "=== Клиенты со скидкой ===\n";
-    bool found = false;
-    for (const auto* c : clients) {
-        if (c && c->GetHasDiscount()) { res += c->GetSummary() + "\n"; found = true; }
-    }
-    if (!found) res += "Клиентов со скидкой нет.\n";
-    return res;
+    return !(*this == other);
 }
-
-size_t Warehouse::GetProductCount() const { return products.size(); }
-size_t Warehouse::GetClientCount() const { return clients.size(); }
-size_t Warehouse::GetSaleCount() const { return sales.size(); }
-
-const std::vector<WarehouseProduct*>& Warehouse::GetProducts() const { return products; }
-const std::vector<Client*>& Warehouse::GetClients() const { return clients; }
-const std::vector<Sale*>& Warehouse::GetSales() const { return sales; }
