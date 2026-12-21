@@ -2,7 +2,9 @@
 #include <utility>
 #include <stdexcept>
 
-Client::Client() : name(""), id(""), hasDiscount(false), discountPercent(0.0) {}
+size_t Client::nextId = 0;
+
+Client::Client() : name(""), id("CL-" + std::to_string(++nextId)), hasDiscount(false), discountPercent(0.0) {}
 
 Client::Client(const std::string& name, const std::string& id, const bool hasDiscount, const double discountPercent)
     : name(name), id(id), hasDiscount(hasDiscount), discountPercent(discountPercent)
@@ -12,25 +14,32 @@ Client::Client(const std::string& name, const std::string& id, const bool hasDis
 }
 
 Client::Client(const Client& other)
-    : name(other.name), id(other.id), hasDiscount(other.hasDiscount), discountPercent(other.discountPercent) {}
+    : name(other.name), id("CL-" + std::to_string(++nextId)),
+      hasDiscount(other.hasDiscount), discountPercent(other.discountPercent) {}
 
 Client& Client::operator=(const Client& other)
 {
     if (this != &other) {
-        name = other.name; id = other.id; hasDiscount = other.hasDiscount; discountPercent = other.discountPercent;
+        name = other.name;
+        hasDiscount = other.hasDiscount;
+        discountPercent = other.discountPercent;
     }
     return *this;
 }
 
 Client::Client(Client&& other) noexcept
-    : name(std::move(other.name)), id(std::move(other.id)), hasDiscount(other.hasDiscount), discountPercent(other.discountPercent) {
+    : name(std::move(other.name)), id(std::move(other.id)),
+      hasDiscount(other.hasDiscount), discountPercent(other.discountPercent) {
     other.hasDiscount = false; other.discountPercent = 0.0;
+    other.id = "CL-" + std::to_string(++nextId);
 }
 
 Client& Client::operator=(Client&& other) noexcept
 {
     if (this != &other) {
-        name = std::move(other.name); id = std::move(other.id); hasDiscount = other.hasDiscount; discountPercent = other.discountPercent;
+        name = std::move(other.name);
+        hasDiscount = other.hasDiscount;
+        discountPercent = other.discountPercent;
         other.hasDiscount = false; other.discountPercent = 0.0;
     }
     return *this;
@@ -48,22 +57,13 @@ void Client::SetHasDiscount(const bool hasDisc) { hasDiscount = hasDisc; }
 double Client::GetDiscountPercent() const { return discountPercent; }
 void Client::SetDiscountPercent(const double percent) { discountPercent = percent; }
 
-std::string Client::ToString() const
-{
-    std::string res = "[Клиент] " + name + " (ID: " + id + ")";
-    if (hasDiscount) res += " | Скидка: " + std::to_string(discountPercent) + "%";
-    else res += " | Без скидки";
-    return res;
+std::string Client::ToString() const {
+    return "[Клиент] " + name + " (ID: " + id + ")" + (hasDiscount ? " | Скидка: " + std::to_string(discountPercent) + "%" : " | Без скидки");
 }
-
-std::string Client::GetSummary() const
-{
+std::string Client::GetSummary() const {
     return name + (hasDiscount ? " (Со скидкой " + std::to_string(discountPercent) + "%)" : "");
 }
-
-bool Client::operator==(const Client& other) const
-{
+bool Client::operator==(const Client& other) const {
     return name == other.name && id == other.id && hasDiscount == other.hasDiscount && discountPercent == other.discountPercent;
 }
-
 bool Client::operator!=(const Client& other) const { return !(*this == other); }
