@@ -1,13 +1,10 @@
 #pragma once
-
 #include <string>
 
-/**
- * @brief Класс клиента (магазина)
- */
 class Client
 {
 private:
+    static size_t nextId;
     std::string name;
     std::string id;
     bool hasDiscount;
@@ -34,7 +31,6 @@ public:
 
     std::string ToString() const;
     std::string GetSummary() const;
-
     bool operator==(const Client& other) const;
     bool operator!=(const Client& other) const;
 };
