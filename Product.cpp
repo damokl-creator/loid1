@@ -13,16 +13,13 @@ Product::Product(const std::string& name, const std::string& id)
         throw std::invalid_argument("ID не может быть пустым");
 }
 
-// Копия получает НОВЫЙ id
 Product::Product(const Product& other)
     : name(other.name), id(std::to_string(++nextId)) {}
 
-// При присваивании сохраняем собственный id (или генерируем новый, если пуст)
 Product& Product::operator=(const Product& other)
 {
     if (this != &other) {
         name = other.name;
-        // не копируем чужой id — оставляем свой уникальный
         if (id.empty()) id = std::to_string(++nextId);
     }
     return *this;
@@ -37,7 +34,6 @@ Product& Product::operator=(Product&& other) noexcept
 {
     if (this != &other) {
         name = std::move(other.name);
-        // свой id не меняем
     }
     return *this;
 }
