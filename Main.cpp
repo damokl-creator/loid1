@@ -1,4 +1,5 @@
 #include <iostream>
+#include <memory>
 #include "RandomGenerator.h"
 #include "IStreamGenerator.h"
 #include "ConstGenerator.h"
@@ -11,11 +12,20 @@ enum FillMethod { RANDOM = 1, MANUAL = 2, CONSTANT = 3 };
 
 int main()
 {
-    size_t rows = 0, cols = 0;
+    int rowsInput = 0, colsInput = 0;
     std::cout << "Введите количество строк: ";
-    std::cin >> rows;
+    std::cin >> rowsInput;
     std::cout << "Введите количество столбцов: ";
-    std::cin >> cols;
+    std::cin >> colsInput;
+
+    if (rowsInput <= 0 || colsInput <= 0)
+    {
+        std::cout << "Размеры матрицы должны быть положительными\n";
+        return 1;
+    }
+
+    const size_t rows = static_cast<size_t>(rowsInput);
+    const size_t cols = static_cast<size_t>(colsInput);
 
     std::cout << "Выберите способ заполнения:\n"
               << FillMethod::RANDOM   << " - Случайными числами\n"
@@ -26,10 +36,7 @@ int main()
 
     FillMethod choice = static_cast<FillMethod>(choiceInput);
 
-    RandomGenerator randomGen(0, 0);
-    IStreamGenerator streamGen(std::cin);
-    ConstGenerator constGen(0);
-    Generator* generator = nullptr;
+    std::unique_ptr<Generator> generator;
 
     switch (choice)
     {
@@ -39,21 +46,19 @@ int main()
         std::cin >> min;
         std::cout << "Введите конец диапазона: ";
         std::cin >> max;
-        randomGen = RandomGenerator(min, max);
-        generator = &randomGen;
+        generator = std::make_unique<RandomGenerator>(min, max);
         break;
     }
     case FillMethod::MANUAL: {
         std::cout << "Введите элементы матрицы:\n";
-        generator = &streamGen;
+        generator = std::make_unique<IStreamGenerator>(std::cin);
         break;
     }
     case FillMethod::CONSTANT: {
         int val = 0;
         std::cout << "Введите константное значение: ";
         std::cin >> val;
-        constGen = ConstGenerator(val);
-        generator = &constGen;
+        generator = std::make_unique<ConstGenerator>(val);
         break;
     }
     default:
