@@ -8,7 +8,6 @@ WarehouseProduct::WarehouseProduct(const std::string& name, const std::string& i
                                    const std::string& packagingType)
     : Product(name, id), wholesalePrice(wholesalePrice), quantity(quantity), packagingType(packagingType) {}
 
-// Копия — вызывается Product(other) -> получает новый id
 WarehouseProduct::WarehouseProduct(const WarehouseProduct& other)
     : Product(other), wholesalePrice(other.wholesalePrice), quantity(other.quantity), packagingType(other.packagingType) {}
 
